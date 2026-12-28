@@ -1,0 +1,16 @@
+name: check
+on: { push: { branches: [check-math] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { code: [before, after] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - if: matrix.code == 'before'
+        shell: bash
+        run: |
+          sed -i 's/    } else if val.abs() < 0.0001 {/    } else if false {/' src/overlays/catalog.rs
+          git diff --stat
+      - run: cargo test --workspace -- --test-threads=4
